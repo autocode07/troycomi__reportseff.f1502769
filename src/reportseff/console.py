@@ -201,31 +201,25 @@ def get_implementation(
     return inquirer, renderer
 
 
-def get_db_output(
-    inquirer: BaseInquirer,
-    renderer: OutputRenderer,
-    job_collection: JobCollection,
-    debug: bool,
-) -> List[Dict[str, str]]:
+def get_db_output(inquirer: BaseInquirer, renderer: OutputRenderer,
+    job_collection: JobCollection, debug: bool) ->List[Dict[str, str]]:
     """Get output from inquirer.
 
     Returns:
         The db inquirer entries for the provided objects
     """
-
-    def print_debug(info: str) -> None:
-        click.echo(info, err=True)
-
-    debug_cmd = None
+    # Get the format fields needed for the query
+    format_fields = renderer.get_fields()
+    
+    # Get jobs from job collection
+    jobs = job_collection.get_jobs()
+    
+    # Get the database entries using the inquirer
+    db_entries = inquirer.get_db_entries(format_fields, jobs)
+    
+    # If debug is enabled, print raw query information to stderr
     if debug:
-        debug_cmd = print_debug
-
-    try:
-        result = inquirer.get_db_output(
-            renderer.query_columns, job_collection.get_jobs(), debug_cmd
-        )
-    except RuntimeError as error:
-        click.secho(str(error), fg="red", err=True)
-        sys.exit(1)
-
-    return result
+        query_info = inquirer.get_query_string()
+        click.echo(f"Raw query: {query_info}", err=True)
+    
+    return db_entries
