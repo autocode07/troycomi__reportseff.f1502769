@@ -81,8 +81,24 @@ class Job:
         """
         if not isinstance(other, Job):
             return False
-
-        return self.__dict__ == other.__dict__
+    
+        return (
+            self.job == other.job and
+            self.jobid == other.jobid and
+            self.filename == other.filename and
+            self.stepmem == other.stepmem and
+            self.totalmem == other.totalmem and
+            self.time == other.time and
+            self.time_eff == other.time_eff and
+            self.cpu == other.cpu and
+            self.mem == other.mem and
+            self.state == other.state and
+            self.mem_eff == other.mem_eff and
+            self.gpu == other.gpu and
+            self.gpu_mem == other.gpu_mem and
+            self.other_entries == other.other_entries and
+            self.comment_data == other.comment_data
+        )
 
     def __repr__(self) -> str:
         """Job representation.
