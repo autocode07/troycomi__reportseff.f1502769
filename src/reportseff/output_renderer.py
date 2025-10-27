@@ -104,20 +104,6 @@ class OutputRenderer:
 
         return result
 
-    def correct_columns(self) -> None:
-        """Expand derived values of query columns and remove duplicates."""
-        result: List[List] = [
-            self.derived[c] if c in self.derived else [c] for c in self.query_columns
-        ]
-        # flatten
-        flat_result = [item for sublist in result for item in sublist]
-
-        # add in required values
-        flat_result += self.required
-
-        # remove duplicates
-        self.query_columns = list(sorted(set(flat_result)))
-
     def format_jobs(self, jobs: List[Job]) -> str:
         """Given list of jobs, build output table.
 
