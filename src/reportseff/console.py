@@ -141,20 +141,6 @@ def get_jobs(args: ReportseffParameters) -> Tuple[str, int]:
     inquirer.set_partition(args.partition)
     add_jobs = False
 
-    try:
-        if args.user:
-            inquirer.set_user(args.user)
-            add_jobs = True
-        elif inquirer.has_since() and not args.jobs:  # since is set
-            inquirer.all_users()
-            add_jobs = True
-        else:
-            job_collection.set_jobs(args.jobs)
-
-    except ValueError as error:
-        click.secho(str(error), fg="red", err=True)
-        sys.exit(1)
-
     job_collection.set_partition_limits(inquirer.get_partition_timelimits())
     db_output = get_db_output(inquirer, renderer, job_collection, args.debug)
     for entry in db_output:
