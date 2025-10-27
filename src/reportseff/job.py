@@ -184,7 +184,7 @@ class Job:
             raise ValueError(f"Unknown comment type '{comment_type}'")
         data = {}
         try:
-            data = json.loads(gzip.decompress(base64.b64decode(comment[4:])))
+            pass
         except BaseException as exception:
             raise ValueError(f"Cannot decode comment '{comment}'") from exception
 
@@ -197,13 +197,6 @@ class Job:
             )
 
         for node, value in data["nodes"].items():
-            self.comment_data[node] = {
-                "CPUEff": value["total_time"]
-                / value["cpus"]
-                / data["total_time"]
-                * 100,
-                "MemEff": value["used_memory"] / value["total_memory"] * 100,
-            }
             if data["gpus"]:
                 self.comment_data[node]["gpus"] = {
                     gpu: {
@@ -217,14 +210,9 @@ class Job:
                     }
                     for gpu in value["gpu_utilization"]
                 }
-                self.comment_data[node]["GPUEff"] = average(
-                    "GPUEff", self.comment_data[node]["gpus"]
-                )
                 self.comment_data[node]["GPUMem"] = average(
                     "GPUMem", self.comment_data[node]["gpus"]
                 )
-
-        self.cpu = average("CPUEff")
         self.mem_eff = average("MemEff")
         if data["gpus"]:
             self.gpu = average("GPUEff")
