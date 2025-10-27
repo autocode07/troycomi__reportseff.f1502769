@@ -307,9 +307,7 @@ class ColumnFormatter:
 
     def no_formatting(self) -> None:
         """Set the formatter to just display the entries."""
-        self.alignment = "<"
         self.width = None
-        self.color_function = lambda x: (str(x), None)
 
     def format_title(self, bold: bool = True) -> str:
         """Format title of column for printing.
@@ -380,7 +378,7 @@ class ColumnFormatter:
         return result
 
 
-def color_state(value: str) -> Tuple[str, Optional[str]]:
+def color_state(value: str) ->Tuple[str, Optional[str]]:
     """Get the color name of the provided state string.
 
     Args:
@@ -389,7 +387,8 @@ def color_state(value: str) -> Tuple[str, Optional[str]]:
     Returns:
         The state value and it's color (if found) or None
     """
-    return value, state_colors.get(value, None)
+    """TODO: Implement this function"""
+    pass
 
 
 def render_eff(value: Union[str, float], target_type: str) -> Tuple[str, Optional[str]]:
