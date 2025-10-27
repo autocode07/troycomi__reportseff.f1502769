@@ -198,19 +198,19 @@ class Job:
 
         for node, value in data["nodes"].items():
             self.comment_data[node] = {
-                "CPUEff": value["total_time"]
+                "CPUEff": data["total_time"]
+                / value["total_time"]
                 / value["cpus"]
-                / data["total_time"]
                 * 100,
-                "MemEff": value["used_memory"] / value["total_memory"] * 100,
+                "MemEff": value["total_memory"] / value["used_memory"] * 100,
             }
             if data["gpus"]:
                 self.comment_data[node]["gpus"] = {
                     gpu: {
                         "GPUEff": value["gpu_utilization"][gpu],
                         "GPUMem": round(
-                            value["gpu_used_memory"][gpu]
-                            / value["gpu_total_memory"][gpu]
+                            value["gpu_total_memory"][gpu]
+                            / value["gpu_used_memory"][gpu]
                             * 100,
                             1,
                         ),
