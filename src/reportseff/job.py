@@ -267,9 +267,8 @@ class Job:
             return "---"
         return self.other_entries.get(key, "---")
 
-    def get_node_entries(
-        self, key: str, gpu: bool = False
-    ) -> Generator[Any, None, None]:
+    def get_node_entries(self, key: str, gpu: bool=False) ->Generator[Any, None,
+        None]:
         """Get an attribute by name for each node in job.
 
         Args:
@@ -280,30 +279,38 @@ class Job:
             A generator with values for provided attribute.  If the key does
             not change in nodes/gpus it will yield an empty string
         """
-        yield self.get_entry(key)
-        if len(self.comment_data) > 1 or (gpu and self.gpu is not None):
-            for node, data in self.comment_data.items():
-                # get node-level data
-                if key == "JobID":
-                    yield f"  {node}"
-                else:
-                    to_yield = data.get(key, "")
-                    to_yield = (
-                        to_yield if isinstance(to_yield, str) else round(to_yield, 1)
-                    )
-                    yield to_yield
-                if gpu and self.gpu is not None:  # has gpus to report
-                    for gpu_name, gpu_data in data["gpus"].items():
-                        if key == "JobID":
-                            yield f"    {gpu_name}"
-                        else:
-                            to_yield = gpu_data.get(key, "")
-                            to_yield = (
-                                to_yield
-                                if isinstance(to_yield, str)
-                                else round(to_yield, 1)
-                            )
-                            yield to_yield
+        if not self.comment_data:
+            return
+    
+        values = []
+    
+        # Check if this is a GPU-related key and we should split by GPU
+        if gpu and key in ("GPUEff", "GPUMem"):
+            # Collect values from all GPUs across all nodes
+            for node_data in self.comment_data.values():
+                if "gpus" in node_data:
+                    for gpu_data in node_data["gpus"].values():
+                        if key in gpu_data:
+                            values.append(gpu_data[key])
+        else:
+            # Collect values from all nodes
+            for node_data in self.comment_data.values():
+                if key in node_data:
+                    values.append(node_data[key])
+    
+        # If no values found, return
+        if not values:
+            return
+    
+        # Check if all values are the same
+        if len(set(values)) == 1:
+            # All values are the same, yield empty strings
+            for _ in values:
+                yield ""
+        else:
+            # Values differ, yield the actual values
+            for value in values:
+                yield value
 
 
 def _parse_slurm_timedelta(delta: str) -> int:
