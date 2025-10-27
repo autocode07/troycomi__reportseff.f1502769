@@ -127,50 +127,49 @@ class OutputRenderer:
         Returns:
             Formatted table as single string
         """
-        result = ""
-        delimiter = "|" if self.parsable else " "
-
-        if len(self.formatters) == 0:
-            return result
-
-        if len(self.formatters) == 1:
-            # if only one formatter is present, override the alignment
-            self.formatters[0].no_formatting()
-            # skip adding the title to result
-
+        if not jobs:
+            return ""
+    
+        # Compute widths for all formatters based on job data
+        for formatter in self.formatters:
+            formatter.compute_width(jobs, self.node, self.gpu)
+    
+        # Handle parsable output format
+        if self.parsable:
+            # Set formatters to no formatting for parsable output
+            for formatter in self.formatters:
+                formatter.no_formatting()
+            separator = "|"
         else:
-            for fmt in self.formatters:
-                if self.parsable:
-                    fmt.no_formatting()
-                else:
-                    fmt.compute_width(jobs, self.node, self.gpu)
-
-            result += delimiter.join(
-                fmt.format_title(bold=not self.parsable) for fmt in self.formatters
-            )
-            if len(jobs) != 0:
-                result += "\n"
-
-        if self.node:
-            # join each row by newlines
-            result += "\n".join(
-                # join each column entry by spaces
-                delimiter.join(str(column) for column in columns).rstrip()
-                # for each job
-                for job in jobs
-                # columns is a tuple of generators from format_node_job
-                for columns in zip(
-                    *(fmt.format_node_job(job, self.gpu) for fmt in self.formatters)
-                )
-            )
-
-        else:
-            result += "\n".join(
-                delimiter.join(fmt.format_job(job) for fmt in self.formatters).rstrip()
-                for job in jobs
-            )
-
-        return result
+            separator = " "
+    
+        lines = []
+    
+        # Create header row
+        if not self.parsable:
+            header_parts = [formatter.format_title() for formatter in self.formatters]
+            lines.append(separator.join(header_parts))
+    
+        # Format job data
+        for job in jobs:
+            if self.node:
+                # Node-level reporting - each job may have multiple rows
+                node_entries = []
+                for formatter in self.formatters:
+                    node_entries.append(list(formatter.format_node_job(job, self.gpu)))
+            
+                # Transpose to get rows instead of columns
+                if node_entries and node_entries[0]:
+                    num_rows = len(node_entries[0])
+                    for i in range(num_rows):
+                        row_parts = [entries[i] for entries in node_entries]
+                        lines.append(separator.join(row_parts))
+            else:
+                # Regular job-level reporting
+                row_parts = [formatter.format_job(job) for formatter in self.formatters]
+                lines.append(separator.join(row_parts))
+    
+        return "\n".join(lines)
 
 
 class ColumnFormatter:
