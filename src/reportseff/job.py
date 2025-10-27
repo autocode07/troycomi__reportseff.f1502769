@@ -240,16 +240,6 @@ class Job:
         else:
             self.other_entries["GPUMem"] = "---"
 
-    def name(self) -> str:
-        """The name of the job.
-
-        Returns:
-            The filename (if set) or jobid
-        """
-        if self.filename:
-            return self.filename
-        return self.jobid
-
     def get_entry(self, key: str) -> Any:
         """Get an attribute by name.
 
