@@ -429,6 +429,9 @@ class SacctInquirer(BaseInquirer):
 
 
 def get_states_as_set(state_list: str) -> Set:
+    states = {
+        codes_to_states.get(state, state) for state in state_list.upper().split(",")
+    }
     """Helper method to parse the state string.
 
     Args:
@@ -437,6 +440,13 @@ def get_states_as_set(state_list: str) -> Set:
     Returns:
         Set with valid state names in upper case
     """
+    possible_states = set(codes_to_states.values())
+
+    for state in states:
+        if state not in possible_states:
+            click.secho(f"Unknown state {state}", fg="yellow", err=True)
+
+    return states.intersection(possible_states)
     codes_to_states = {
         "BF": "BOOT_FAIL",
         "CA": "CANCELLED",
@@ -454,13 +464,3 @@ def get_states_as_set(state_list: str) -> Set:
         "S": "SUSPENDED",
         "TO": "TIMEOUT",
     }
-    possible_states = set(codes_to_states.values())
-    states = {
-        codes_to_states.get(state, state) for state in state_list.upper().split(",")
-    }
-
-    for state in states:
-        if state not in possible_states:
-            click.secho(f"Unknown state {state}", fg="yellow", err=True)
-
-    return states.intersection(possible_states)
